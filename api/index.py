@@ -6,16 +6,20 @@ import io
 
 app = Flask(__name__)
 
-# Defer PaddleOCR initialization
-ocr_instance = None
+# Cache for PaddleOCR instances
+ocr_cache = {}
+supported_langs = {'ch', 'en', 'korean', 'japan', 'chinese_cht', 'ta', 'te', 'ka', 'latin', 'arabic', 'cyrillic', 'devanagari'}
 
-def initialize_ocr():
-    global ocr_instance
-    if ocr_instance is None:
-        print("Initializing PaddleOCR...")
-        ocr_instance = PaddleOCR(use_angle_cls=True, lang='en')
-        print("PaddleOCR initialized.")
-    return ocr_instance
+def get_ocr_instance(lang='en'):
+    if lang not in supported_langs:
+        # Fallback to English for unsupported languages
+        lang = 'en'
+    
+    if lang not in ocr_cache:
+        print(f"Initializing PaddleOCR for language: {lang}...")
+        ocr_cache[lang] = PaddleOCR(use_angle_cls=True, lang=lang)
+        print(f"PaddleOCR for {lang} initialized.")
+    return ocr_cache[lang]
 
 @app.route("/api/python")
 def hello_world():
@@ -30,8 +34,9 @@ def process_ocr():
         return jsonify({"error": "No selected file"}), 400
     if file:
         try:
-            # Initialize OCR on first use
-            ocr = initialize_ocr()
+            # Get language from request, default to 'en'
+            lang = request.form.get('lang', 'en')
+            ocr = get_ocr_instance(lang)
 
             # Read image using OpenCV
             img_bytes = file.read()

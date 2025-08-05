@@ -2,11 +2,27 @@
 
 import { useState } from 'react';
 
+const supportedLanguages = [
+  { code: 'en', name: 'English' },
+  { code: 'ch', name: 'Chinese (Simplified)' },
+  { code: 'devanagari', name: 'Hindi (Devanagari)' },
+  { code: 'korean', name: 'Korean' },
+  { code: 'japan', name: 'Japanese' },
+  { code: 'chinese_cht', name: 'Chinese (Traditional)' },
+  { code: 'ta', name: 'Tamil' },
+  { code: 'te', name: 'Telugu' },
+  { code: 'ka', name: 'Kannada' },
+  { code: 'latin', name: 'Latin' },
+  { code: 'arabic', name: 'Arabic' },
+  { code: 'cyrillic', name: 'Cyrillic' },
+];
+
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [ocrResult, setOcrResult] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedLang, setSelectedLang] = useState('en');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -26,6 +42,7 @@ export default function Home() {
 
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('lang', selectedLang);
 
     try {
       const response = await fetch('/api/ocr', {
@@ -55,6 +72,23 @@ export default function Home() {
         </h1>
 
         <div className="space-y-4">
+          <div>
+            <label htmlFor="language-select" className="sr-only">
+              Choose language
+            </label>
+            <select
+              id="language-select"
+              value={selectedLang}
+              onChange={(e) => setSelectedLang(e.target.value)}
+              className="block w-full px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-violet-500 focus:border-violet-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+            >
+              {supportedLanguages.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label htmlFor="file-upload" className="sr-only">
               Choose file
